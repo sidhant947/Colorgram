@@ -787,23 +787,27 @@ class _GameViewState extends ConsumerState<GameView> {
                       ),
 
                       for (int c = 0; c < size; c++)
-                        Container(
+                        SizedBox(
                           width: cellSize,
                           height: cellSize,
-                          margin: const EdgeInsets.all(1.0),
-                          decoration: BoxDecoration(
-                            color: _getCellColor(r, c, state),
-                            borderRadius: BorderRadius.circular(
-                              size > 8 ? 4 : 6,
-                            ),
-                            border: Border.all(
-                              color: state.hintCell == (r * size + c)
-                                  ? AppColors.gold
-                                  : AppColors.border,
-                              width: state.hintCell == (r * size + c) ? 2.5 : 1,
+                          child: Padding(
+                            padding: const EdgeInsets.all(1.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: _getCellColor(r, c, state),
+                                borderRadius: BorderRadius.circular(
+                                  size > 8 ? 4 : 6,
+                                ),
+                                border: Border.all(
+                                  color: state.hintCell == (r * size + c)
+                                      ? AppColors.gold
+                                      : AppColors.border,
+                                  width: state.hintCell == (r * size + c) ? 2.5 : 1,
+                                ),
+                              ),
+                              child: _buildCellContent(state.board[r][c], cellSize),
                             ),
                           ),
-                          child: _buildCellContent(state.board[r][c], cellSize),
                         ),
                     ],
                   ),
