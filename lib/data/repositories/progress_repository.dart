@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/models/user_progress.dart';
 import '../services/hive_service.dart';
 
@@ -11,6 +11,10 @@ class ProgressRepository extends ChangeNotifier {
   bool get hapticsEnabled => _cachedProgress?.hapticsEnabled ?? true;
 
   bool get longPressToCrossEnabled => _cachedProgress?.longPressToCrossEnabled ?? true;
+
+  Color get gameBgColor => Color(_cachedProgress?.gameBgColor ?? 0xFF16181D);
+
+  Color get gridBorderColor => Color(_cachedProgress?.gridBorderColor ?? 0xFF4A505C);
 
   Future<UserProgress> getProgress() async {
     if (_cachedProgress != null) return _cachedProgress!;
@@ -32,6 +36,16 @@ class ProgressRepository extends ChangeNotifier {
   Future<void> toggleLongPressToCross() async {
     final current = await getProgress();
     await saveProgress(current.copyWith(longPressToCrossEnabled: !current.longPressToCrossEnabled));
+  }
+
+  Future<void> setGameBgColor(Color color) async {
+    final current = await getProgress();
+    await saveProgress(current.copyWith(gameBgColor: color.toARGB32()));
+  }
+
+  Future<void> setGridBorderColor(Color color) async {
+    final current = await getProgress();
+    await saveProgress(current.copyWith(gridBorderColor: color.toARGB32()));
   }
 
   Future<void> completeLevel(int levelNumber, int moves) async {

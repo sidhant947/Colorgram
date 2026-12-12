@@ -25,12 +25,14 @@ class UserProgressAdapter extends TypeAdapter<UserProgress> {
       savedElapsedSeconds: fields[8] as int? ?? 0,
       hapticsEnabled: fields[9] as bool? ?? true,
       longPressToCrossEnabled: fields[10] as bool? ?? true,
+      gameBgColor: fields[11] as int? ?? 0xFF16181D,
+      gridBorderColor: fields[12] as int? ?? 0xFF4A505C,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserProgress obj) {
-    writer.writeByte(11);
+    writer.writeByte(13);
     writer.writeByte(0);
     writer.write(obj.currentLevel);
     writer.writeByte(1);
@@ -53,6 +55,10 @@ class UserProgressAdapter extends TypeAdapter<UserProgress> {
     writer.write(obj.hapticsEnabled);
     writer.writeByte(10);
     writer.write(obj.longPressToCrossEnabled);
+    writer.writeByte(11);
+    writer.write(obj.gameBgColor);
+    writer.writeByte(12);
+    writer.write(obj.gridBorderColor);
   }
 
   Map<int, int> _readIntMap(dynamic raw) {

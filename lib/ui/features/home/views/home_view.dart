@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
@@ -58,6 +58,40 @@ class _HomeViewState extends ConsumerState<HomeView> {
           icon,
           size: 20,
           color: iconColor ?? AppColors.headingDark,
+        ),
+      ),
+    );
+  }
+
+  Widget _footerButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: () {
+        if (ref.read(progressRepositoryProvider).hapticsEnabled) {
+          HapticFeedback.lightImpact();
+        }
+        onTap();
+      },
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: AppColors.subtext),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.subtext,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -196,32 +230,51 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const Spacer(),
 
-              // How to Play Button
-              TangibleButton(
-                text: 'How to Play',
-                isSecondary: true,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const HowToPlayView(),
+              Container(
+                padding: const EdgeInsets.only(top: 12),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: AppColors.border, width: 1),
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Settings Button
-              TangibleButton(
-                text: 'Settings',
-                isSecondary: true,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SettingsView()),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _footerButton(
+                      icon: Icons.help_outline_rounded,
+                      label: 'How to Play',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const HowToPlayView(),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(
+                        '•',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.subtext.withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ),
+                    _footerButton(
+                      icon: Icons.tune_rounded,
+                      label: 'Settings',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SettingsView(),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(),
             ],
           ),
         ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   AppColors._();
@@ -13,4 +13,6 @@ class AppColors {
   static const Color headingDark = Color(0xFFFFFFFF);
   static const Color subtext = Color(0xFFA0A0A0);
   static const Color border = Color(0xFF333333);
+  static const Color defaultGameBg = Color(0xFF16181D);
+  static const Color defaultGridBorder = Color(0xFF4A505C);
 }

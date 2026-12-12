@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
@@ -67,9 +67,12 @@ class _GameViewState extends ConsumerState<GameView> {
   Widget build(BuildContext context) {
     final state = ref.watch(gameViewModelProvider);
     final vm = ref.read(gameViewModelProvider.notifier);
+    final progressRepo = ref.watch(progressRepositoryProvider);
+    final gameBg = progressRepo.gameBgColor;
+    final gridBorder = progressRepo.gridBorderColor;
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: gameBg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -133,14 +136,14 @@ class _GameViewState extends ConsumerState<GameView> {
                             maxScale: 4.0,
                             panEnabled: false,
                             boundaryMargin: const EdgeInsets.all(40.0),
-                            clipBehavior: Clip.none,
+                            clipBehavior: Clip.hardEdge,
                             child: Center(
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16.0,
                                   vertical: 8.0,
                                 ),
-                                child: _buildColorgramGrid(context, state, vm),
+                                child: _buildColorgramGrid(context, state, vm, gridBorder),
                               ),
                             ),
                           ),
@@ -162,10 +165,10 @@ class _GameViewState extends ConsumerState<GameView> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            AppColors.bg,
-                            AppColors.bg.withValues(alpha: 0.95),
-                            AppColors.bg.withValues(alpha: 0.6),
-                            AppColors.bg.withValues(alpha: 0.0),
+                            gameBg,
+                            gameBg.withValues(alpha: 0.95),
+                            gameBg.withValues(alpha: 0.6),
+                            gameBg.withValues(alpha: 0.0),
                           ],
                           stops: const [0.0, 0.55, 0.8, 1.0],
                         ),
@@ -280,11 +283,12 @@ class _GameViewState extends ConsumerState<GameView> {
                                 context,
                                 state,
                                 vm,
+                                gameBg,
                               ),
                             )
                           : KeyedSubtree(
                               key: const ValueKey('mode_buttons'),
-                              child: _buildPaletteSelector(state, vm),
+                              child: _buildPaletteSelector(state, vm, gameBg),
                             ),
                     ),
                   ),
@@ -297,6 +301,7 @@ class _GameViewState extends ConsumerState<GameView> {
   Widget _buildPaletteSelector(
     GameViewModelState state,
     GameViewModel vm,
+    Color gameBg,
   ) {
     final palette = state.level?.palette ?? [];
 
@@ -306,10 +311,10 @@ class _GameViewState extends ConsumerState<GameView> {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            AppColors.bg,
-            AppColors.bg.withValues(alpha: 0.95),
-            AppColors.bg.withValues(alpha: 0.6),
-            AppColors.bg.withValues(alpha: 0.0),
+            gameBg,
+            gameBg.withValues(alpha: 0.95),
+            gameBg.withValues(alpha: 0.6),
+            gameBg.withValues(alpha: 0.0),
           ],
           stops: const [0.0, 0.55, 0.8, 1.0],
         ),
@@ -422,6 +427,7 @@ class _GameViewState extends ConsumerState<GameView> {
     BuildContext context,
     GameViewModelState state,
     GameViewModel vm,
+    Color gameBg,
   ) {
     return Container(
       decoration: BoxDecoration(
@@ -429,10 +435,10 @@ class _GameViewState extends ConsumerState<GameView> {
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            AppColors.bg,
-            AppColors.bg.withValues(alpha: 0.95),
-            AppColors.bg.withValues(alpha: 0.6),
-            AppColors.bg.withValues(alpha: 0.0),
+            gameBg,
+            gameBg.withValues(alpha: 0.95),
+            gameBg.withValues(alpha: 0.6),
+            gameBg.withValues(alpha: 0.0),
           ],
           stops: const [0.0, 0.55, 0.8, 1.0],
         ),
@@ -598,6 +604,7 @@ class _GameViewState extends ConsumerState<GameView> {
     BuildContext context,
     GameViewModelState state,
     GameViewModel vm,
+    Color gridBorder,
   ) {
     final level = state.level!;
     final size = level.gridSize;
@@ -801,7 +808,7 @@ class _GameViewState extends ConsumerState<GameView> {
                                 border: Border.all(
                                   color: state.hintCell == (r * size + c)
                                       ? AppColors.gold
-                                      : AppColors.border,
+                                      : gridBorder,
                                   width: state.hintCell == (r * size + c) ? 2.5 : 1,
                                 ),
                               ),

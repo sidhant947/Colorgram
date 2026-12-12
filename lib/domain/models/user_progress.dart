@@ -15,6 +15,8 @@ class UserProgress {
     this.savedElapsedSeconds = 0,
     this.hapticsEnabled = true,
     this.longPressToCrossEnabled = true,
+    this.gameBgColor = 0xFF16181D,
+    this.gridBorderColor = 0xFF4A505C,
   });
 
   final int currentLevel;
@@ -30,6 +32,8 @@ class UserProgress {
   final int savedElapsedSeconds;
   final bool hapticsEnabled;
   final bool longPressToCrossEnabled;
+  final int gameBgColor;
+  final int gridBorderColor;
 
   UserProgress copyWith({
     int? currentLevel,
@@ -43,6 +47,8 @@ class UserProgress {
     int? savedElapsedSeconds,
     bool? hapticsEnabled,
     bool? longPressToCrossEnabled,
+    int? gameBgColor,
+    int? gridBorderColor,
   }) {
     return UserProgress(
       currentLevel: currentLevel ?? this.currentLevel,
@@ -58,6 +64,8 @@ class UserProgress {
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       longPressToCrossEnabled:
           longPressToCrossEnabled ?? this.longPressToCrossEnabled,
+      gameBgColor: gameBgColor ?? this.gameBgColor,
+      gridBorderColor: gridBorderColor ?? this.gridBorderColor,
     );
   }
 
@@ -116,6 +124,8 @@ class UserProgress {
       savedElapsedSeconds: 0,
       hapticsEnabled: hapticsEnabled,
       longPressToCrossEnabled: longPressToCrossEnabled,
+      gameBgColor: gameBgColor,
+      gridBorderColor: gridBorderColor,
     );
   }
 }
