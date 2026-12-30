@@ -87,6 +87,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   final List<_Snapshot> _undoStack = [];
   Timer? _timer;
   Timer? _hintTimer;
+  Future<void>? _completionFuture;
 
   void _startTimer() {
     _timer?.cancel();
@@ -115,6 +116,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
   Future<void> loadLevel(int levelNumber) async {
     _undoStack.clear();
+    _completionFuture = null;
     state = const GameViewModelState(isLoading: true);
 
     try {
@@ -146,7 +148,11 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isComplete: isComplete,
         selectedTool: 1,
       );
-      if (!isComplete) _startTimer();
+      if (isComplete) {
+        completeLevel();
+      } else {
+        _startTimer();
+      }
     } catch (_) {
       state = state.copyWith(isLoading: false);
     }
@@ -154,6 +160,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
   Future<void> loadRandomLevel(String difficulty, {int? seed}) async {
     _undoStack.clear();
+    _completionFuture = null;
     final int levelSeed = seed ?? DateTime.now().millisecondsSinceEpoch;
     state = GameViewModelState(
       isLoading: true,
@@ -253,7 +260,11 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       clearHint: true,
     );
 
-    _persistInProgress();
+    if (isComplete) {
+      completeLevel();
+    } else {
+      _persistInProgress();
+    }
   }
 
   void setCell(int r, int c, int next) {
@@ -290,7 +301,11 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       clearHint: true,
     );
 
-    _persistInProgress();
+    if (isComplete) {
+      completeLevel();
+    } else {
+      _persistInProgress();
+    }
   }
 
   void _pushUndo() {
@@ -342,17 +357,29 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     );
   }
 
-  Future<void> completeLevel() async {
+  Future<void> completeLevel() {
     final level = state.level;
-    if (level == null || !state.isComplete) return;
+    if (level == null || !state.isComplete) return Future.value();
+    return _completionFuture ??= _saveCompletion(
+      level,
+      state.moveCount,
+      state.elapsedSeconds,
+    );
+  }
+
+  Future<void> _saveCompletion(
+    GameLevel level,
+    int moveCount,
+    int elapsedSeconds,
+  ) async {
     if (state.isRandomMode) {
-      await progressRepository.addRandomLevelMoves(state.moveCount);
+      await progressRepository.addRandomLevelMoves(moveCount);
     } else {
-      await progressRepository.completeLevel(level.levelNumber, state.moveCount);
+      await progressRepository.completeLevel(level.levelNumber, moveCount);
       await progressRepository.recordLevelResult(
         level.levelNumber,
-        state.moveCount,
-        state.elapsedSeconds,
+        moveCount,
+        elapsedSeconds,
       );
       await progressRepository.clearInProgress();
     }
